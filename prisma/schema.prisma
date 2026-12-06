@@ -217,6 +217,7 @@ model User {
   wishlist                Wishlist?
   productReports          ProductReport[]
   supportTickets          SupportTicket[]
+  supportTicketReplies    SupportTicketReply[]
   verifiedEmails          VerifiedEmail[]
 }
 
@@ -479,12 +480,40 @@ model SupportTicket {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  replies SupportTicketReply[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([orderId])
   @@index([userId])
   @@index([status])
+}
+
+enum SupportTicketReplyDirection {
+  OUTBOUND
+  INBOUND
+}
+
+model SupportTicketReply {
+  id            String                      @id @default(cuid())
+  message       String                      @db.Text
+  emailSent     Boolean                     @default(false)
+  direction     SupportTicketReplyDirection @default(OUTBOUND)
+  gmailMessageId String?                    @unique
+  emailSubject  String?
+  receivedAt    DateTime?
+
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([authorId])
 }
 
 enum DiscountKind {

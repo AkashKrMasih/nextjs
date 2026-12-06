@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { PageHeader } from '@/app/components/PageHeader';
 import { SupportTicketList } from './support-ticket-list';
+import { SyncAllTicketsGmailButton } from './sync-gmail-button';
 
 export default async function AdminSupportTicketsPage() {
   const tickets = await prisma.supportTicket.findMany({
@@ -8,6 +9,7 @@ export default async function AdminSupportTicketsPage() {
     include: {
       user: { select: { name: true, email: true } },
       order: { select: { id: true } },
+      _count: { select: { replies: true } },
     },
   });
 
@@ -18,6 +20,7 @@ export default async function AdminSupportTicketsPage() {
         description={`${tickets.length} ${tickets.length === 1 ? 'ticket' : 'tickets'}, newest first`}
         variant="admin"
         overline="Customer support"
+        actions={<SyncAllTicketsGmailButton />}
       />
       <SupportTicketList
         tickets={tickets.map((ticket) => ({
@@ -29,6 +32,7 @@ export default async function AdminSupportTicketsPage() {
           orderId: ticket.order.id,
           customerName: ticket.user.name ?? ticket.user.email,
           customerEmail: ticket.user.email,
+          replyCount: ticket._count.replies,
           createdAt: ticket.createdAt.toLocaleString('en-US', {
             year: 'numeric',
             month: 'short',

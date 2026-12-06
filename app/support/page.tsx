@@ -28,6 +28,10 @@ export default async function SupportPage() {
       order: {
         select: { id: true, createdAt: true, status: true },
       },
+      replies: {
+        orderBy: { createdAt: 'asc' },
+        select: { id: true, message: true, createdAt: true, direction: true },
+      },
     },
   });
 
@@ -81,6 +85,29 @@ export default async function SupportPage() {
                 {supportTicketStatusLabel(ticket.status)}
               </span>
               <p className="mt-3 whitespace-pre-wrap text-sm text-stone-700">{ticket.message}</p>
+              {ticket.replies.length > 0 ? (
+                <ul className="mt-4 space-y-3 border-t border-stone-200 pt-4">
+                  {ticket.replies.map((reply) => (
+                    <li key={reply.id} className="rounded-md bg-stone-50 p-3">
+                      <p className="text-xs font-medium text-stone-600">
+                        {reply.direction === 'INBOUND' ? 'You (email)' : 'Support team'}
+                      </p>
+                      <time className="text-xs text-stone-500">
+                        {reply.createdAt.toLocaleString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
+                      </time>
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-stone-800">
+                        {reply.message}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </li>
           ))}
         </ul>

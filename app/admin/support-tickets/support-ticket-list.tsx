@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
@@ -18,6 +19,7 @@ export type SupportTicketRow = {
   customerName: string;
   customerEmail: string;
   createdAt: string;
+  replyCount: number;
 };
 
 function statusClass(status: string) {
@@ -72,6 +74,7 @@ export function SupportTicketList({ tickets }: { tickets: SupportTicketRow[] }) 
               <th className="px-3 py-2.5 font-medium text-gray-500">Order</th>
               <th className="px-3 py-2.5 font-medium text-gray-500">Category</th>
               <th className="px-3 py-2.5 font-medium text-gray-500">Status</th>
+              <th className="px-3 py-2.5 font-medium text-gray-500">Replies</th>
               <th className="px-3 py-2.5 font-medium text-gray-500">Created</th>
             </tr>
           </thead>
@@ -79,7 +82,12 @@ export function SupportTicketList({ tickets }: { tickets: SupportTicketRow[] }) 
             {items.map((ticket) => (
               <tr key={ticket.id} className="border-b border-gray-100 align-top last:border-0">
                 <td className="px-3 py-3 text-gray-900">
-                  <p className="font-medium">{ticket.subject}</p>
+                  <Link
+                    href={`/admin/support-tickets/${ticket.id}`}
+                    className="font-medium text-green-900 hover:underline"
+                  >
+                    {ticket.subject}
+                  </Link>
                   <p className="mt-1 line-clamp-3 text-xs text-gray-500">{ticket.message}</p>
                 </td>
                 <td className="px-3 py-3 text-gray-700">
@@ -110,6 +118,7 @@ export function SupportTicketList({ tickets }: { tickets: SupportTicketRow[] }) 
                     ))}
                   </select>
                 </td>
+                <td className="px-3 py-3 text-gray-600">{ticket.replyCount}</td>
                 <td className="px-3 py-3 text-gray-500">{ticket.createdAt}</td>
               </tr>
             ))}
