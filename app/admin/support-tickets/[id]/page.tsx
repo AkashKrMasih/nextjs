@@ -9,6 +9,13 @@ import {
 } from '@/lib/support-tickets';
 import { SupportTicketReplyForm } from './support-ticket-reply-form';
 import { SupportTicketStatusControl } from './support-ticket-status-control';
+import { SyncTicketGmailButton } from './sync-ticket-gmail-button';
+
+function replySourceLabel(direction: string, emailSent: boolean) {
+  if (direction === 'INBOUND') return 'Customer (email)';
+  if (emailSent) return 'Support · emailed to customer';
+  return 'Support';
+}
 
 function statusClass(status: string) {
   if (status === 'RESOLVED' || status === 'CLOSED') return 'bg-green-100 text-green-800';
@@ -93,14 +100,16 @@ export default async function AdminSupportTicketDetailPage({
                   hour: 'numeric',
                   minute: '2-digit',
                 })}{' '}
-                · {reply.author.name ?? reply.author.email}
-                {reply.emailSent ? ' · Emailed to customer' : ''}
+                · {reply.author.name ?? reply.author.email} ·{' '}
+                {replySourceLabel(reply.direction, reply.emailSent)}
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">{reply.message}</p>
             </article>
           ))}
         </section>
       ) : null}
+
+      <SyncTicketGmailButton ticketId={ticket.id} />
 
       <SupportTicketReplyForm ticketId={ticket.id} />
     </main>

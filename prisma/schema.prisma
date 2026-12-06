@@ -490,10 +490,19 @@ model SupportTicket {
   @@index([status])
 }
 
+enum SupportTicketReplyDirection {
+  OUTBOUND
+  INBOUND
+}
+
 model SupportTicketReply {
-  id       String @id @default(cuid())
-  message  String @db.Text
-  emailSent Boolean @default(false)
+  id            String                      @id @default(cuid())
+  message       String                      @db.Text
+  emailSent     Boolean                     @default(false)
+  direction     SupportTicketReplyDirection @default(OUTBOUND)
+  gmailMessageId String?                    @unique
+  emailSubject  String?
+  receivedAt    DateTime?
 
   ticketId String
   ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)

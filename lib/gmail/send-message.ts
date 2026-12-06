@@ -1,8 +1,7 @@
 import 'server-only';
-import { google } from 'googleapis';
 import { gmailDisplayFrom, gmailSenderAddress } from '@/lib/gmail/config';
+import { getGmailApi } from '@/lib/gmail/client';
 import { encodeGmailRawMessage } from '@/lib/gmail/encode-raw-message';
-import { getGmailOAuthClient } from '@/lib/gmail/oauth-client';
 
 export type GmailSendPayload = {
   to: string;
@@ -28,8 +27,7 @@ export async function sendGmailMessage(payload: GmailSendPayload): Promise<void>
     payload.html,
   ];
 
-  const auth = getGmailOAuthClient();
-  const gmail = google.gmail({ version: 'v1', auth });
+  const gmail = getGmailApi();
 
   await gmail.users.messages.send({
     userId: 'me',

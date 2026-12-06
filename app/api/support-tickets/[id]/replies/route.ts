@@ -62,6 +62,7 @@ export async function POST(
         ticketId,
         authorId: session.userId,
         message,
+        direction: 'OUTBOUND',
         emailSent: true,
       },
       select: {

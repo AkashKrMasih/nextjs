@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { PageHeader } from '@/app/components/PageHeader';
 import { SupportTicketList } from './support-ticket-list';
+import { SyncAllTicketsGmailButton } from './sync-gmail-button';
 
 export default async function AdminSupportTicketsPage() {
   const tickets = await prisma.supportTicket.findMany({
@@ -19,6 +20,7 @@ export default async function AdminSupportTicketsPage() {
         description={`${tickets.length} ${tickets.length === 1 ? 'ticket' : 'tickets'}, newest first`}
         variant="admin"
         overline="Customer support"
+        actions={<SyncAllTicketsGmailButton />}
       />
       <SupportTicketList
         tickets={tickets.map((ticket) => ({
