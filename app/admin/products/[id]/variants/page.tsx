@@ -11,8 +11,8 @@ export default async function ProductVariantsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const productId = Number(id);
-  if (Number.isNaN(productId)) notFound();
+  const productId = id.trim();
+  if (!productId) notFound();
 
   const product = await getProduct(productId);
   if (!product) notFound();

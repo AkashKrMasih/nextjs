@@ -9,7 +9,7 @@ export function WishlistButton({
   productId,
   initialWishlisted,
 }: {
-  productId: number;
+  productId: string;
   initialWishlisted: boolean;
 }) {
   const router = useRouter();

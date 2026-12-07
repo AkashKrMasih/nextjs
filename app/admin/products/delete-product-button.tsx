@@ -4,7 +4,7 @@ import { useTransition } from 'react';
 import { DeleteIconButton } from '@/app/components/icon-actions';
 import { deleteProduct } from './actions';
 
-export function DeleteProductButton({ id, name }: { id: number; name: string }) {
+export function DeleteProductButton({ id, name }: { id: string; name: string }) {
   const [isPending, startTransition] = useTransition();
 
   function handleClick() {

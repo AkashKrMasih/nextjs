@@ -2,7 +2,7 @@ import type { Prisma } from "@/app/generated/prisma/client";
 
 export async function recalculateProductRating(
   tx: Prisma.TransactionClient,
-  productId: number
+  productId: string
 ) {
   const agg = await tx.review.aggregate({
     where: { productId, status: "APPROVED" },

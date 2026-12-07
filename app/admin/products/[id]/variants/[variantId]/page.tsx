@@ -9,8 +9,8 @@ export default async function EditVariantPage({
   params: Promise<{ id: string; variantId: string }>;
 }) {
   const { id, variantId } = await params;
-  const productId = Number(id);
-  if (Number.isNaN(productId)) notFound();
+  const productId = id.trim();
+  if (!productId) notFound();
 
   const [product, variant] = await Promise.all([
     getProduct(productId),

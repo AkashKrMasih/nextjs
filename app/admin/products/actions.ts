@@ -3,7 +3,7 @@
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 
-export async function updateProduct(id: number, formData: FormData) {
+export async function updateProduct(id: string, formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
   const priceInput = String(formData.get('price') ?? '');
   const stockInput = String(formData.get('stock') ?? '');
@@ -42,7 +42,7 @@ export async function updateProduct(id: number, formData: FormData) {
   revalidatePath('/admin/products');
 }
 
-export async function deleteProduct(id: number) {
+export async function deleteProduct(id: string) {
   await prisma.product.delete({ where: { id } });
   revalidatePath('/admin/products');
 }

@@ -5,10 +5,24 @@ import { auth } from '@/lib/auth';
 import { validateOrderQuantity } from '@/lib/order-quantity';
 
 export type CartItemDTO = {
-  id: number;
+  id: string;
   name: string;
   price: string;
   quantity: number;
+};
+
+const cartItemsInclude = {
+  items: {
+    include: { variant: { select: { productId: true } } },
+  },
+} as const;
+
+type CartItemRow = {
+  variantId: string;
+  name: string;
+  price: unknown;
+  quantity: number;
+  variant: { productId: string };
 };
 
 async function getCurrentUserId(): Promise<string | null> {
@@ -26,30 +40,42 @@ async function getOrCreateCart() {
   if (userId) {
     const existing = await prisma.cart.findFirst({
       where: { userId, status: 'ACTIVE' },
-      include: { items: true },
+      ...cartItemsInclude,
     });
     if (existing) return existing;
     return prisma.cart.create({
       data: { userId, status: 'ACTIVE' },
-      include: { items: true },
+      ...cartItemsInclude,
     });
   }
 
   const sessionId = await getOrCreateGuestSessionId();
   const existing = await prisma.cart.findFirst({
     where: { sessionId, status: 'ACTIVE' },
-    include: { items: true },
+    ...cartItemsInclude,
   });
   if (existing) return existing;
   return prisma.cart.create({
     data: { sessionId, status: 'ACTIVE' },
-    include: { items: true },
+    ...cartItemsInclude,
   });
 }
 
-function toDTO(items: { productId: number; name: string; price: unknown; quantity: number }[]): CartItemDTO[] {
+async function resolveDefaultVariantId(productId: string): Promise<string> {
+  const variant = await prisma.productVariant.findFirst({
+    where: { productId },
+    orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+    select: { id: true },
+  });
+  if (!variant) {
+    throw new Error('Product has no purchasable variant');
+  }
+  return variant.id;
+}
+
+function toDTO(items: CartItemRow[]): CartItemDTO[] {
   return items.map((i) => ({
-    id: i.productId,
+    id: i.variant.productId,
     name: i.name,
     price: String(i.price),
     quantity: i.quantity,
@@ -61,7 +87,7 @@ export async function readCart(): Promise<CartItemDTO[]> {
   return toDTO(cart.items);
 }
 
-async function assertOrderQuantity(productId: number, quantity: number) {
+async function assertOrderQuantity(productId: string, quantity: number) {
   const product = await prisma.product.findUnique({
     where: { id: productId },
     select: { name: true, minOrderQuantity: true, maxOrderQuantity: true },
@@ -76,24 +102,30 @@ async function assertOrderQuantity(productId: number, quantity: number) {
 }
 
 export async function addToCart(
-  item: { id: number; name: string; price: string },
+  item: { id: string; name: string; price: string },
   quantity = 1
 ): Promise<CartItemDTO[]> {
+  const productId = item.id.trim();
+  if (!productId) {
+    throw new Error('Invalid product');
+  }
+
+  const variantId = await resolveDefaultVariantId(productId);
   const cart = await getOrCreateCart();
 
   const existing = await prisma.cartItem.findUnique({
-    where: { cartId_productId: { cartId: cart.id, productId: item.id } },
+    where: { cartId_variantId: { cartId: cart.id, variantId } },
     select: { quantity: true },
   });
   const nextQuantity = (existing?.quantity ?? 0) + quantity;
-  await assertOrderQuantity(item.id, nextQuantity);
+  await assertOrderQuantity(productId, nextQuantity);
 
   await prisma.cartItem.upsert({
-    where: { cartId_productId: { cartId: cart.id, productId: item.id } },
+    where: { cartId_variantId: { cartId: cart.id, variantId } },
     update: { quantity: { increment: quantity } },
     create: {
       cartId: cart.id,
-      productId: item.id,
+      variantId,
       name: item.name,
       price: item.price,
       quantity,
@@ -103,15 +135,21 @@ export async function addToCart(
   return readCart();
 }
 
-export async function updateQuantity(productId: number, quantity: number): Promise<CartItemDTO[]> {
+export async function updateQuantity(productId: string, quantity: number): Promise<CartItemDTO[]> {
+  const id = productId.trim();
+  if (!id) {
+    throw new Error('Invalid product');
+  }
+
+  const variantId = await resolveDefaultVariantId(id);
   const cart = await getOrCreateCart();
 
   if (quantity < 1) {
-    await prisma.cartItem.deleteMany({ where: { cartId: cart.id, productId } });
+    await prisma.cartItem.deleteMany({ where: { cartId: cart.id, variantId } });
   } else {
-    await assertOrderQuantity(productId, quantity);
+    await assertOrderQuantity(id, quantity);
     await prisma.cartItem.updateMany({
-      where: { cartId: cart.id, productId },
+      where: { cartId: cart.id, variantId },
       data: { quantity },
     });
   }
@@ -119,9 +157,15 @@ export async function updateQuantity(productId: number, quantity: number): Promi
   return readCart();
 }
 
-export async function removeFromCart(productId: number): Promise<CartItemDTO[]> {
+export async function removeFromCart(productId: string): Promise<CartItemDTO[]> {
+  const id = productId.trim();
+  if (!id) {
+    throw new Error('Invalid product');
+  }
+
+  const variantId = await resolveDefaultVariantId(id);
   const cart = await getOrCreateCart();
-  await prisma.cartItem.deleteMany({ where: { cartId: cart.id, productId } });
+  await prisma.cartItem.deleteMany({ where: { cartId: cart.id, variantId } });
   return readCart();
 }
 
@@ -142,7 +186,7 @@ export async function mergeGuestCartIntoUser(): Promise<void> {
 
   const guestCart = await prisma.cart.findFirst({
     where: { sessionId: guestSessionId, status: 'ACTIVE' },
-    include: { items: true },
+    include: { items: { include: { variant: { select: { productId: true } } } } },
   });
   if (!guestCart || guestCart.items.length === 0) return;
 
@@ -153,19 +197,20 @@ export async function mergeGuestCartIntoUser(): Promise<void> {
   });
 
   for (const item of guestCart.items) {
+    const productId = item.variant.productId;
     const existing = await prisma.cartItem.findUnique({
-      where: { cartId_productId: { cartId: userCart.id, productId: item.productId } },
+      where: { cartId_variantId: { cartId: userCart.id, variantId: item.variantId } },
       select: { quantity: true },
     });
     const nextQuantity = (existing?.quantity ?? 0) + item.quantity;
-    await assertOrderQuantity(item.productId, nextQuantity);
+    await assertOrderQuantity(productId, nextQuantity);
 
     await prisma.cartItem.upsert({
-      where: { cartId_productId: { cartId: userCart.id, productId: item.productId } },
+      where: { cartId_variantId: { cartId: userCart.id, variantId: item.variantId } },
       update: { quantity: { increment: item.quantity } },
       create: {
         cartId: userCart.id,
-        productId: item.productId,
+        variantId: item.variantId,
         name: item.name,
         price: item.price,
         quantity: item.quantity,

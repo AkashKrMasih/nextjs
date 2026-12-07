@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react';
 import { HomeCatalogFilters } from '@/app/components/HomeCatalogFilters';
 import { WishlistButton } from '@/app/components/WishlistButton';
 
-type CategoryOption = { id: number; name: string };
+type CategoryOption = { id: string; name: string };
 
 function catalogSearchParams(values: HomeCatalogFilterValues) {
   const params = new URLSearchParams();
@@ -36,7 +36,7 @@ export function HomeCatalogClient({
   initialProducts: HomeCatalogProductDto[];
   initialHasFilters: boolean;
   query: string;
-  categoryId: number | null;
+  categoryId: string | null;
   minPrice: number | null;
   maxPrice: number | null;
   sort: HomeCatalogSort;

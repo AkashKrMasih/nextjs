@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 /** True when the user has at least one paid order containing this product. */
 export async function userHasPurchasedProduct(
   userId: string,
-  productId: number
+  productId: string
 ): Promise<boolean> {
   const item = await prisma.orderItem.findFirst({
     where: {

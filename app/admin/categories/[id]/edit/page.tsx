@@ -9,8 +9,8 @@ export default async function EditCategoryPage({
   params: Promise<{ id: string }>;
 }) {
   const { id: idParam } = await params;
-  const id = Number(idParam);
-  if (!Number.isFinite(id)) {
+  const id = idParam.trim();
+  if (!id) {
     notFound();
   }
 

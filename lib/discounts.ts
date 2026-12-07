@@ -1,7 +1,7 @@
-export type CartLineInput = { id: number; quantity: number };
+export type CartLineInput = { id: string; quantity: number };
 
 export type PricedLine = {
-  productId: number;
+  productId: string;
   variantId: string;
   name: string;
   quantity: number;
@@ -65,10 +65,7 @@ export function parseDiscountForm(formData: FormData) {
     return { error: 'Percent cannot be more than 100.' };
   }
 
-  const productId = productRaw ? Number(productRaw) : null;
-  if (productId !== null && (!Number.isInteger(productId) || productId <= 0)) {
-    return { error: 'Invalid product.' };
-  }
+  const productId = productRaw || null;
 
   const expiresAt = new Date(expiresRaw);
   if (!expiresRaw || Number.isNaN(expiresAt.getTime())) {

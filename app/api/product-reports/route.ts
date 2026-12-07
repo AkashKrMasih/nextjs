@@ -10,11 +10,11 @@ export async function POST(request: Request) {
   }
 
   const formData = await request.formData();
-  const productId = Number(formData.get('productId'));
+  const productId = String(formData.get('productId') ?? '').trim();
   const reason = String(formData.get('reason') ?? '');
   const message = String(formData.get('message') ?? '').trim();
 
-  if (!Number.isInteger(productId) || productId <= 0) {
+  if (!productId) {
     return NextResponse.json({ error: 'Invalid product' }, { status: 400 });
   }
   if (!PRODUCT_REPORT_REASONS.includes(reason as (typeof PRODUCT_REPORT_REASONS)[number])) {

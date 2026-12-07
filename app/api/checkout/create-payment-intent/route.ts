@@ -8,7 +8,7 @@ import {
 } from '@/lib/delivery-pincodes';
 
 type RequestBody = {
-  items: { id: number; quantity: number }[];
+  items: { id: string; quantity: number }[];
   guestEmail?: string;
   discountCode?: string;
   postalCode?: string;
@@ -41,7 +41,10 @@ export async function POST(req: NextRequest) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      items: items.map((item) => ({ id: Number(item.id), quantity: Number(item.quantity) })),
+      items: items.map((item) => ({
+        id: String(item.id).trim(),
+        quantity: Number(item.quantity),
+      })),
       code: discountCode,
     }),
   });

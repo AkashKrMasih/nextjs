@@ -7,7 +7,7 @@ import {
   validatePromotionImageDimensions,
 } from '@/lib/home-page-promotions';
 
-type ProductOption = { id: number; name: string };
+type ProductOption = { id: string; name: string };
 
 export type HomePagePromotionFormValues = {
   productId: string;

@@ -9,7 +9,7 @@ export function DeleteVariantButton({
   productId,
 }: {
   variantId: string;
-  productId: number;
+  productId: string;
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);

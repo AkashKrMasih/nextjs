@@ -9,7 +9,7 @@ import {
 } from "./actions";
 
 type VariantFormProps = {
-  productId: number;
+  productId: string;
   variant?: {
     id: string;
     sku: string;

@@ -1,7 +1,7 @@
 import { productStock } from '@/lib/home-catalog-query';
 
 export type HomeCatalogProductDto = {
-  id: number;
+  id: string;
   friendlyId: string;
   name: string;
   price: string;
@@ -12,14 +12,14 @@ export type HomeCatalogProductDto = {
 
 export function serializeHomeCatalogProduct(
   product: {
-    id: number;
+    id: string;
     friendlyId: string;
     name: string;
     price: { toString(): string };
     images: { url: string }[];
     variants: { inventory: { quantity: number } | null }[];
   },
-  wishlistedIds: Set<number>
+  wishlistedIds: Set<string>
 ): HomeCatalogProductDto {
   return {
     id: product.id,

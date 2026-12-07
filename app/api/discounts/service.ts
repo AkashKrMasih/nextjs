@@ -19,11 +19,11 @@ export async function priceCart(
   rawCode?: string | null
 ): Promise<PricedCart | { error: string }> {
   if (!items.length) return { error: 'Cart is empty' };
-  if (items.some((item) => !Number.isInteger(item.id) || item.id <= 0 || item.quantity < 1)) {
+  if (items.some((item) => !item.id?.trim() || item.quantity < 1)) {
     return { error: 'Invalid cart item' };
   }
 
-  const productIds = [...new Set(items.map((item) => item.id))];
+  const productIds = [...new Set(items.map((item) => item.id.trim()))];
   const products = await prisma.product.findMany({
     where: { id: { in: productIds } },
     include: { variants: { orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }] } },
@@ -33,7 +33,7 @@ export async function priceCart(
   }
 
   for (const item of items) {
-    const product = products.find((entry) => entry.id === item.id)!;
+    const product = products.find((entry) => entry.id === item.id.trim())!;
     const quantityError = validateOrderQuantity(product, item.quantity);
     if (quantityError) {
       return { error: quantityError };
@@ -55,7 +55,7 @@ export async function priceCart(
 
   const lines: PricedLine[] = items
     .map((item) => {
-      const product = products.find((entry) => entry.id === item.id)!;
+      const product = products.find((entry) => entry.id === item.id.trim())!;
       const variant = product.variants[0];
       if (!variant) return null;
       const originalUnitPriceCents = cents(variant.price ?? product.price);
@@ -110,7 +110,7 @@ export async function priceCart(
 }
 
 export async function getActiveDiscountsForProduct(
-  productId: number
+  productId: string
 ): Promise<ProductDiscountOffer[]> {
   const rows = await prisma.discount.findMany({
     where: {

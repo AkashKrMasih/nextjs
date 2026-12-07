@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { DeleteIconButton } from '@/app/components/icon-actions';
 
-export function DeleteProductButton({ id, name }: { id: number; name: string }) {
+export function DeleteProductButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
 

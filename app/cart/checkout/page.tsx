@@ -25,7 +25,7 @@ type AppliedDiscount = {
   discountCents: number;
   amountTotalCents: number;
   subtotalCents: number;
-  lines: { productId: number; unitPriceCents: number; quantity: number }[];
+  lines: { productId: string; unitPriceCents: number; quantity: number }[];
 };
 
 export default function CheckoutPage() {

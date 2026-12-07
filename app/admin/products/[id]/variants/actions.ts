@@ -21,7 +21,7 @@ function parseAttributes(raw: string | null): Record<string, string> | undefined
   }
 }
 
-export async function getProductVariants(productId: number) {
+export async function getProductVariants(productId: string) {
   return prisma.productVariant.findMany({
     where: { productId },
     include: { inventory: true },
@@ -29,7 +29,7 @@ export async function getProductVariants(productId: number) {
   });
 }
 
-export async function getProduct(productId: number) {
+export async function getProduct(productId: string) {
   return prisma.product.findUnique({ where: { id: productId } });
 }
 
@@ -41,7 +41,7 @@ export async function getVariant(variantId: string) {
 }
 
 export async function createVariant(
-  productId: number,
+  productId: string,
   _prevState: VariantFormState,
   formData: FormData
 ): Promise<VariantFormState> {
@@ -111,7 +111,7 @@ export async function createVariant(
 
 export async function updateVariant(
   variantId: string,
-  productId: number,
+  productId: string,
   _prevState: VariantFormState,
   formData: FormData
 ): Promise<VariantFormState> {
@@ -182,7 +182,7 @@ export async function updateVariant(
 
 export async function deleteVariant(
   variantId: string,
-  productId: number
+  productId: string
 ): Promise<{ error?: string }> {
   try {
     await prisma.productVariant.delete({ where: { id: variantId } });

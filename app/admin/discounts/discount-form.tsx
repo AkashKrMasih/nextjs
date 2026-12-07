@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-type ProductOption = { id: number; name: string };
+type ProductOption = { id: string; name: string };
 
 export type DiscountFormValues = {
   code: string;

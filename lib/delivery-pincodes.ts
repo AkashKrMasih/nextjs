@@ -16,7 +16,7 @@ export function parsePincodeList(input: string): string[] {
   return [...codes];
 }
 
-export async function getAllowedPincodesForProduct(productId: number): Promise<string[] | null> {
+export async function getAllowedPincodesForProduct(productId: string): Promise<string[] | null> {
   const product = await prisma.product.findUnique({
     where: { id: productId },
     select: {
@@ -48,7 +48,7 @@ export function pincodeIsAllowed(allowed: string[] | null, postalCode: string): 
 }
 
 export async function validateCartDeliveryPincode(
-  productIds: number[],
+  productIds: string[],
   postalCode: string
 ): Promise<{ ok: true } | { ok: false; productName: string }> {
   const normalizedPostal = normalizePincode(postalCode);
@@ -72,7 +72,7 @@ export async function validateCartDeliveryPincode(
   return { ok: true };
 }
 
-export async function productHasPincodeRestriction(productId: number): Promise<boolean> {
+export async function productHasPincodeRestriction(productId: string): Promise<boolean> {
   const allowed = await getAllowedPincodesForProduct(productId);
   return Boolean(allowed && allowed.length > 0);
 }
