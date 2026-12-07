@@ -20,6 +20,7 @@ export type SupportTicketRow = {
   customerEmail: string;
   createdAt: string;
   replyCount: number;
+  unseenCustomerReplies: number;
 };
 
 function statusClass(status: string) {
@@ -80,7 +81,14 @@ export function SupportTicketList({ tickets }: { tickets: SupportTicketRow[] }) 
           </thead>
           <tbody>
             {items.map((ticket) => (
-              <tr key={ticket.id} className="border-b border-gray-100 align-top last:border-0">
+              <tr
+                key={ticket.id}
+                className={`border-b align-top last:border-0 ${
+                  ticket.unseenCustomerReplies > 0
+                    ? 'border-blue-100 bg-blue-50/40'
+                    : 'border-gray-100'
+                }`}
+              >
                 <td className="px-3 py-3 text-gray-900">
                   <Link
                     href={`/admin/support-tickets/${ticket.id}`}
@@ -88,6 +96,12 @@ export function SupportTicketList({ tickets }: { tickets: SupportTicketRow[] }) 
                   >
                     {ticket.subject}
                   </Link>
+                  {ticket.unseenCustomerReplies > 0 ? (
+                    <p className="mt-1 text-xs font-medium text-blue-700">
+                      {ticket.unseenCustomerReplies} new customer{' '}
+                      {ticket.unseenCustomerReplies === 1 ? 'message' : 'messages'}
+                    </p>
+                  ) : null}
                   <p className="mt-1 line-clamp-3 text-xs text-gray-500">{ticket.message}</p>
                 </td>
                 <td className="px-3 py-3 text-gray-700">

@@ -5,7 +5,7 @@ import {
   emailSubjectMatchesTicket,
 } from '@/lib/gmail/build-ticket-search-query';
 import { fetchGmailMessage, listGmailMessageIds } from '@/lib/gmail/fetch-messages';
-import { missingGmailApiCredentials } from '@/lib/gmail/config';
+import { isGmailApiEnabled, missingGmailApiCredentials } from '@/lib/gmail/config';
 
 export type GmailSyncResult = {
   ticketId: string;
@@ -23,6 +23,10 @@ export type GmailSyncSummary = {
 export async function syncSupportTicketEmailsFromGmail(
   ticketId: string
 ): Promise<GmailSyncResult | { error: string }> {
+  if (!isGmailApiEnabled()) {
+    return { error: 'Gmail API is disabled.' };
+  }
+
   const missing = missingGmailApiCredentials();
   if (missing.length > 0) {
     return { error: `Gmail API is not configured. Set ${missing.join(', ')} in .env.` };
@@ -90,6 +94,7 @@ export async function syncSupportTicketEmailsFromGmail(
         message: body,
         direction: 'INBOUND',
         emailSent: false,
+        adminSeenAt: null,
         gmailMessageId: parsed.id,
         emailSubject: parsed.subject.slice(0, 500),
         receivedAt: parsed.receivedAt,
@@ -113,6 +118,10 @@ export async function syncSupportTicketEmailsFromGmail(
 export async function syncAllSupportTicketsFromGmail(): Promise<
   GmailSyncSummary | { error: string }
 > {
+  if (!isGmailApiEnabled()) {
+    return { error: 'Gmail API is disabled.' };
+  }
+
   const missing = missingGmailApiCredentials();
   if (missing.length > 0) {
     return { error: `Gmail API is not configured. Set ${missing.join(', ')} in .env.` };

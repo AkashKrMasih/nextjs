@@ -1,5 +1,5 @@
 import 'server-only';
-import { gmailDisplayFrom, gmailSenderAddress } from '@/lib/gmail/config';
+import { gmailDisplayFrom, gmailSenderAddress, isGmailApiEnabled } from '@/lib/gmail/config';
 import { getGmailApi } from '@/lib/gmail/client';
 import { encodeGmailRawMessage } from '@/lib/gmail/encode-raw-message';
 
@@ -10,6 +10,10 @@ export type GmailSendPayload = {
 };
 
 export async function sendGmailMessage(payload: GmailSendPayload): Promise<void> {
+  if (!isGmailApiEnabled()) {
+    throw new Error('Gmail API is disabled.');
+  }
+
   const sender = gmailSenderAddress();
   if (!sender) {
     throw new Error('Gmail sender address is not configured.');

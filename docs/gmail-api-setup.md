@@ -1,6 +1,8 @@
 # Gmail API setup
 
-Support tickets use the **Gmail API** (not SMTP) for:
+Gmail integration is **disabled by default**. Set `GMAIL_API_ENABLED=true` in `.env` after configuring credentials below.
+
+When enabled, support tickets use the **Gmail API** (not SMTP) for:
 
 - **Outbound** — admin replies emailed to the customer (`gmail.send`)
 - **Inbound** — import customer replies from the support mailbox into the ticket thread (`gmail.readonly`)
