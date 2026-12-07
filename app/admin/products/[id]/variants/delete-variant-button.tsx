@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DeleteIconButton } from "@/app/components/icon-actions";
 import { deleteVariant } from "./actions";
 
 export function DeleteVariantButton({
@@ -25,14 +26,11 @@ export function DeleteVariantButton({
 
   return (
     <div className="inline-flex flex-col items-end gap-1">
-      <button
-        type="button"
+      <DeleteIconButton
+        label="Delete variant"
         onClick={handleDelete}
-        disabled={isPending}
-        className="text-sm text-red-600 hover:underline disabled:opacity-50"
-      >
-        {isPending ? "Deleting…" : "Delete"}
-      </button>
+        pending={isPending}
+      />
       {error && <span className="text-xs text-red-600">{error}</span>}
     </div>
   );

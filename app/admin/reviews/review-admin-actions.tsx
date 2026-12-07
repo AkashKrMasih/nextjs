@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { DeleteIconButton } from "@/app/components/icon-actions";
 import { deleteReview, updateReviewStatus } from "./actions";
 
 export function ReviewAdminActions({
@@ -40,14 +41,12 @@ export function ReviewAdminActions({
           Reject
         </button>
       ) : null}
-      <button
-        type="button"
+      <DeleteIconButton
+        label="Delete review"
         disabled={pending}
+        pending={pending}
         onClick={() => run(() => deleteReview(reviewId))}
-        className="text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
-      >
-        Delete
-      </button>
+      />
     </div>
   );
 }

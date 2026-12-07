@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { DeleteIconButton } from "@/app/components/icon-actions";
 import { deleteCategory } from "./actions";
 
 export function DeleteCategoryButton({
@@ -18,11 +18,15 @@ export function DeleteCategoryButton({
   const [isPending, startTransition] = useTransition();
 
   return (
-    <button
-      type="button"
-      disabled={disabled || isPending}
-      title={disabled ? disabledReason : `Delete ${name}`}
-      aria-label={`Delete ${name}`}
+    <DeleteIconButton
+      label={`Delete ${name}`}
+      disabled={disabled}
+      pending={isPending}
+      className={
+        disabled
+          ? "cursor-not-allowed text-gray-300 hover:bg-transparent hover:text-gray-300"
+          : undefined
+      }
       onClick={() => {
         if (disabled) return;
         if (confirm(`Delete category "${name}"? This cannot be undone.`)) {
@@ -31,9 +35,6 @@ export function DeleteCategoryButton({
           });
         }
       }}
-      className="rounded p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
-    >
-      <Trash2 className="size-3.5" />
-    </button>
+    />
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { DeleteIconButton, EditIconButton } from '@/app/components/icon-actions';
 import { PincodeTemplateModal, type PincodeTemplateRow } from './pincode-template-modal';
 
 export function PincodeTemplateList({ templates }: { templates: PincodeTemplateRow[] }) {
@@ -84,21 +85,17 @@ export function PincodeTemplateList({ templates }: { templates: PincodeTemplateR
                     <p className="mt-1 text-xs text-gray-400">{template.pincodes.length} total</p>
                   </td>
                   <td className="px-3 py-3 text-gray-600">{template.productCount ?? 0}</td>
-                  <td className="px-3 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(template)}
-                      className="text-sm font-medium text-blue-700 hover:underline"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(template)}
-                      className="ml-3 text-sm font-medium text-red-600 hover:underline"
-                    >
-                      Delete
-                    </button>
+                  <td className="px-3 py-3">
+                    <div className="flex items-center justify-end gap-1">
+                      <EditIconButton
+                        label={`Edit ${template.title}`}
+                        onClick={() => openEdit(template)}
+                      />
+                      <DeleteIconButton
+                        label={`Delete ${template.title}`}
+                        onClick={() => handleDelete(template)}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

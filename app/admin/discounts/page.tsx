@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EditIconLink } from '@/app/components/icon-actions';
 import { PageHeader } from '@/app/components/PageHeader';
 import { prisma } from '@/lib/prisma';
 import { formatPrice } from '@/lib/money';
@@ -62,11 +63,14 @@ export default async function AdminDiscountsPage() {
                       minute: '2-digit',
                     })}
                   </td>
-                  <td className="px-3 py-3 text-right">
-                    <Link href={`/admin/discounts/${discount.id}`} className="mr-3 text-green-800 hover:underline">
-                      Edit
-                    </Link>
-                    <DeleteDiscountButton id={discount.id} />
+                  <td className="px-3 py-3">
+                    <div className="flex items-center justify-end gap-1">
+                      <EditIconLink
+                        href={`/admin/discounts/${discount.id}`}
+                        label={`Edit discount ${discount.code}`}
+                      />
+                      <DeleteDiscountButton id={discount.id} />
+                    </div>
                   </td>
                 </tr>
               ))}

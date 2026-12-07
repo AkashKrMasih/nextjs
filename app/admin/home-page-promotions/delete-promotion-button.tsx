@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { DeleteIconButton } from '@/app/components/icon-actions';
 
 export function DeletePromotionButton({ id }: { id: string }) {
   const router = useRouter();
@@ -21,13 +22,10 @@ export function DeletePromotionButton({ id }: { id: string }) {
   }
 
   return (
-    <button
-      type="button"
+    <DeleteIconButton
+      label="Delete home page promotion"
       onClick={handleClick}
-      disabled={deleting}
-      className="text-sm text-red-700 hover:underline disabled:opacity-50"
-    >
-      {deleting ? 'Deleting…' : 'Delete'}
-    </button>
+      pending={deleting}
+    />
   );
 }

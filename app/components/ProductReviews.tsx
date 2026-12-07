@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Star, BadgeCheck } from "lucide-react";
+import { DeleteIconButton, EditIconButton } from "@/app/components/icon-actions";
 
 type ReviewImage = { id: string; url: string };
 
@@ -343,23 +344,19 @@ export function ProductReviews({
         <div className="mt-8 rounded-2xl border border-green-200 bg-green-50/40 p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h3 className="text-lg font-medium text-stone-900">Your review</h3>
-            <div className="flex gap-3">
-              <button
-                type="button"
+            <div className="flex gap-1">
+              <EditIconButton
+                label="Edit your review"
                 onClick={startEditing}
                 disabled={submitting}
-                className="text-sm font-medium text-green-800 hover:underline disabled:opacity-50"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
+                className="text-green-800 hover:bg-green-100 hover:text-stone-900"
+              />
+              <DeleteIconButton
+                label="Delete your review"
                 onClick={() => void deleteOwnReview()}
                 disabled={submitting}
-                className="text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
-              >
-                Delete
-              </button>
+                pending={submitting}
+              />
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">

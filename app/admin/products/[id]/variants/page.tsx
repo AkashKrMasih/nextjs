@@ -1,3 +1,4 @@
+import { EditIconLink } from "@/app/components/icon-actions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/app/components/PageHeader";
@@ -67,13 +68,11 @@ export default async function ProductVariantsPage({
                 </td>
                 <td className="py-2 pr-4">{variant.isDefault ? "Yes" : ""}</td>
                 <td className="py-2 pr-4">
-                  <div className="flex items-center justify-end gap-4">
-                    <Link
+                  <div className="flex items-center justify-end gap-1">
+                    <EditIconLink
                       href={`/admin/products/${productId}/variants/${variant.id}`}
-                      className="text-sm text-blue-600 hover:underline"
-                    >
-                      Edit
-                    </Link>
+                      label="Edit variant"
+                    />
                     <DeleteVariantButton
                       variantId={variant.id}
                       productId={productId}

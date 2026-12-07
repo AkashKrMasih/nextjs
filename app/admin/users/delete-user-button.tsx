@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { DeleteIconButton } from '@/app/components/icon-actions';
 
 export function DeleteUserButton({ userId }: { userId: string }) {
   const router = useRouter();
@@ -26,13 +27,6 @@ export function DeleteUserButton({ userId }: { userId: string }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={deleting}
-      className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-    >
-      {deleting ? 'Deleting…' : 'Delete'}
-    </button>
+    <DeleteIconButton label="Delete user" onClick={handleClick} pending={deleting} />
   );
 }

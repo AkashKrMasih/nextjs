@@ -1,7 +1,7 @@
 'use client';
 
 import { useTransition } from 'react';
-import { Trash2 } from 'lucide-react';
+import { DeleteIconButton } from '@/app/components/icon-actions';
 import { deleteProduct } from './actions';
 
 export function DeleteProductButton({ id, name }: { id: number; name: string }) {
@@ -17,13 +17,10 @@ export function DeleteProductButton({ id, name }: { id: number; name: string }) 
   }
 
   return (
-    <button
-      aria-label="Delete product"
+    <DeleteIconButton
+      label={`Delete ${name}`}
       onClick={handleClick}
-      disabled={isPending}
-      className="rounded p-1.5 text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
-    >
-      <Trash2 className="size-3.5" />
-    </button>
+      pending={isPending}
+    />
   );
 }
