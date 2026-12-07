@@ -63,6 +63,8 @@ Copy the output into `JWT_SECRET` in your `.env` file. Keep this value private �
 
 `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` are required for checkout/payments to work. Get both from your [Stripe dashboard](https://dashboard.stripe.com/apikeys) — use the `sk_test_...` / `pk_test_...` pair for development and the live pair only in production. `setup.sh` will warn you if any of these four variables are missing from `.env`.
 
+**Gmail API (optional — support ticket email)** — To send admin replies and import customer email into tickets, configure OAuth and refresh-token variables in `.env`. Step-by-step instructions: **[docs/gmail-api-setup.md](docs/gmail-api-setup.md)**. Verification and password-reset mail still use `SMTP_*` if you configure those separately.
+
 ### 3. Set up the database
 
 ```bash
