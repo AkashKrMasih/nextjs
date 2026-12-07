@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { PageHeader } from '@/app/components/PageHeader';
-import { Pencil, Plus } from 'lucide-react';
+import { EditIconLink } from '@/app/components/icon-actions';
+import { Plus } from 'lucide-react';
 import { formatPrice } from '@/lib/money';
 import { DeleteProductButton } from './delete-product-button';
 
@@ -101,13 +102,10 @@ export default async function AdminProductsPage() {
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-center gap-1">
-                        <Link
+                        <EditIconLink
                           href={`/admin/products/${product.id}/edit`}
-                          aria-label="Edit product"
-                          className="rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-                        >
-                          <Pencil className="size-3.5" />
-                        </Link>
+                          label="Edit product"
+                        />
                         <DeleteProductButton id={product.id} name={product.name} />
                       </div>
                     </td>

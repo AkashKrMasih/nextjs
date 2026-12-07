@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EditIconLink } from '@/app/components/icon-actions';
 import { PageHeader } from '@/app/components/PageHeader';
 import { prisma } from '@/lib/prisma';
 import { promotionHref } from '@/lib/home-page-promotions';
@@ -60,14 +61,14 @@ export default async function AdminHomePagePromotionsPage() {
                       ) : null}
                     </td>
                     <td className="px-3 py-3 text-stone-500">{promotion.sortOrder}</td>
-                    <td className="px-3 py-3 text-right">
-                      <Link
-                        href={`/admin/home-page-promotions/${promotion.id}`}
-                        className="mr-3 text-green-800 hover:underline"
-                      >
-                        Edit
-                      </Link>
-                      <DeletePromotionButton id={promotion.id} />
+                    <td className="px-3 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <EditIconLink
+                          href={`/admin/home-page-promotions/${promotion.id}`}
+                          label="Edit home page promotion"
+                        />
+                        <DeletePromotionButton id={promotion.id} />
+                      </div>
                     </td>
                   </tr>
                 );

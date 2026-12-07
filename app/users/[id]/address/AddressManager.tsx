@@ -1,5 +1,7 @@
 'use client';
 
+import { DeleteIconButton, EditIconButton } from '@/app/components/icon-actions';
+
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { createAddress, deleteAddress, setDefaultAddress, updateAddress } from './actions';
 
@@ -102,14 +104,12 @@ export function AddressManager({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-                <button
-                  type="button"
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <EditIconButton
+                  label={`Edit ${address.label || address.name}`}
                   onClick={() => setEditing(address)}
-                  className="text-green-800 hover:text-stone-900"
-                >
-                  Edit
-                </button>
+                  className="text-green-800 hover:bg-stone-100 hover:text-stone-900"
+                />
                 {!address.isDefault && (
                   <button
                     type="button"
@@ -120,14 +120,12 @@ export function AddressManager({
                     Set as default
                   </button>
                 )}
-                <button
-                  type="button"
+                <DeleteIconButton
+                  label={`Delete ${address.label || address.name}`}
                   disabled={isPending && pendingId === address.id}
+                  pending={isPending && pendingId === address.id}
                   onClick={() => handleDelete(address)}
-                  className="text-red-700/80 hover:text-red-700 disabled:opacity-50"
-                >
-                  Delete
-                </button>
+                />
               </div>
             </li>
           ))}

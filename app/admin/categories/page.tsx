@@ -1,5 +1,5 @@
+import { EditIconLink } from "@/app/components/icon-actions";
 import Link from "next/link";
-import { Pencil } from "lucide-react";
 import { PageHeader } from "@/app/components/PageHeader";
 import { prisma } from "@/lib/prisma";
 import { DeleteCategoryButton } from "./delete-button";
@@ -68,13 +68,10 @@ export default async function CategoriesPage() {
                     </td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center justify-end gap-1">
-                        <Link
+                        <EditIconLink
                           href={`/admin/categories/${category.id}/edit`}
-                          aria-label="Edit category"
-                          className="rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
-                        >
-                          <Pencil className="size-3.5" />
-                        </Link>
+                          label="Edit category"
+                        />
                         <DeleteCategoryButton
                           id={category.id}
                           name={category.name}

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { UserRound } from 'lucide-react';
-import Link from 'next/link';
+import { EditIconLink } from '@/app/components/icon-actions';
 import { PageHeader } from '@/app/components/PageHeader';
 import { DeleteUserButton } from './delete-user-button';
 
@@ -90,13 +90,8 @@ export default async function AdminUsersPage() {
                     })}
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/admin/users/${user.id}`}
-                        className="rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-900 hover:bg-stone-100"
-                      >
-                        Edit
-                      </Link>
+                    <div className="flex items-center justify-end gap-1">
+                      <EditIconLink href={`/admin/users/${user.id}`} label={`Edit ${user.email}`} />
                       <DeleteUserButton userId={user.id} />
                     </div>
                   </td>
