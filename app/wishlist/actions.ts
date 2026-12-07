@@ -14,7 +14,7 @@ type ToggleResult =
  * or removes it if it already is. Creates the user's Wishlist row on
  * first use (Wishlist is 1:1 with User).
  */
-export async function toggleWishlist(productId: number): Promise<ToggleResult> {
+export async function toggleWishlist(productId: string): Promise<ToggleResult> {
   const user = await getCurrentUser();
   if (!user) {
     return {ok: false, error: 'UNAUTHENTICATED'};
@@ -56,7 +56,7 @@ export async function toggleWishlist(productId: number): Promise<ToggleResult> {
 }
 
 /** Whether the current user (if any) has this product wishlisted. */
-export async function isProductWishlisted(productId: number): Promise<boolean> {
+export async function isProductWishlisted(productId: string): Promise<boolean> {
   const user = await getCurrentUser();
   if (!user) return false;
 
@@ -72,7 +72,7 @@ export async function isProductWishlisted(productId: number): Promise<boolean> {
  * pages that need to show filled hearts on many cards at once without an
  * isProductWishlisted() call per card.
  */
-export async function getWishlistedProductIds(): Promise<Set<number>> {
+export async function getWishlistedProductIds(): Promise<Set<string>> {
   const user = await getCurrentUser();
   if (!user) return new Set();
 

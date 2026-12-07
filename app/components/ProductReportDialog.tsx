@@ -7,7 +7,7 @@ export function ProductReportDialog({
   productId,
   isLoggedIn,
 }: {
-  productId: number;
+  productId: string;
   isLoggedIn: boolean;
 }) {
   const [reportOpen, setReportOpen] = useState(false);

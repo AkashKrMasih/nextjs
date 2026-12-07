@@ -37,7 +37,7 @@ export type ParsedProductForm = {
   reviewsEnabled: boolean;
   friendlyId: string;
   friendlyIdExplicit: boolean;
-  categoryId: number | null;
+  categoryId: string | null;
   attributes: AttributeInput[];
   variants: VariantInput[];
   existingImages: ImageInput[];
@@ -113,10 +113,7 @@ export async function parseProductFormData(
   if (!friendlyId) return { error: 'Could not derive a friendly id from that title.' };
 
   const categoryRaw = String(formData.get('categoryId') ?? '').trim();
-  const categoryId = categoryRaw ? Number(categoryRaw) : null;
-  if (categoryId !== null && (!Number.isInteger(categoryId) || categoryId <= 0)) {
-    return { error: 'Invalid category' };
-  }
+  const categoryId = categoryRaw || null;
 
   const attributesResult = readJson<AttributeInput[]>(formData.get('attributes'), []);
   if (isError(attributesResult)) return attributesResult;
@@ -216,7 +213,7 @@ export async function parseProductFormData(
 
 async function syncProductDeliveryRules(
   tx: Pick<typeof prisma, 'product' | 'productDeliveryPincode'>,
-  productId: number,
+  productId: string,
   pincodeTemplateId: string | null,
   customPincodes: string[]
 ) {
@@ -232,7 +229,7 @@ async function syncProductDeliveryRules(
   }
 }
 
-async function resolveFriendlyId(base: string, explicit: boolean, exceptId?: number) {
+async function resolveFriendlyId(base: string, explicit: boolean, exceptId?: string) {
   const existing = await prisma.product.findUnique({ where: { friendlyId: base } });
   if (!existing || existing.id === exceptId) return { friendlyId: base };
   if (explicit) return { error: `Friendly id "${base}" is already in use.` };
@@ -292,7 +289,7 @@ export async function createProductFromForm(parsed: ParsedProductForm) {
   return product;
 }
 
-export async function updateProductFromForm(productId: number, parsed: ParsedProductForm) {
+export async function updateProductFromForm(productId: string, parsed: ParsedProductForm) {
   const currentVariants = await prisma.productVariant.findMany({
     where: { productId },
     select: { id: true },

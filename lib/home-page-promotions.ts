@@ -26,7 +26,7 @@ export function formatHomePromotionImageRequirements() {
 export type ParsedHomePagePromotionForm = {
   imageUrl: string;
   linkUrl: null;
-  productId: number | null;
+  productId: string | null;
   sortOrder: number;
 };
 
@@ -102,10 +102,7 @@ export async function parseHomePagePromotionForm(
   const productRaw = String(formData.get('productId') ?? '').trim();
   const sortOrderRaw = String(formData.get('sortOrder') ?? '0').trim();
 
-  const productId = productRaw ? Number(productRaw) : null;
-  if (productRaw && (!Number.isInteger(productId) || productId! <= 0)) {
-    return { error: 'Invalid product.' };
-  }
+  const productId = productRaw || null;
 
   const sortOrder = Number(sortOrderRaw);
   if (!Number.isInteger(sortOrder)) {

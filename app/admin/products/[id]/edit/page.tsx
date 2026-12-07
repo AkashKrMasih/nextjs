@@ -23,9 +23,9 @@ export default async function EditProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const productId = Number(id);
+  const productId = id.trim();
 
-  if (!Number.isInteger(productId)) {
+  if (!productId) {
     notFound();
   }
 

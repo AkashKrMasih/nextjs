@@ -10,8 +10,8 @@ export function slugify(input: string) {
 
 function parentIdFrom(value: FormDataEntryValue | null) {
   if (!value || value === '') return null;
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+  const id = String(value).trim();
+  return id || null;
 }
 
 export function parseCategoryForm(formData: FormData) {
@@ -33,17 +33,17 @@ export function parseCategoryForm(formData: FormData) {
   };
 }
 
-async function parentExists(parentId: number | null) {
+async function parentExists(parentId: string | null) {
   if (!parentId) return true;
   const parent = await prisma.category.findUnique({ where: { id: parentId } });
   return Boolean(parent);
 }
 
-async function createsCycle(categoryId: number, parentId: number) {
-  let cursor: number | null = parentId;
+async function createsCycle(categoryId: string, parentId: string) {
+  let cursor: string | null = parentId;
   while (cursor) {
     if (cursor === categoryId) return true;
-    const node: { parentId: number | null } | null = await prisma.category.findUnique({
+    const node: { parentId: string | null } | null = await prisma.category.findUnique({
       where: { id: cursor },
       select: { parentId: true },
     });
@@ -66,7 +66,7 @@ export async function createCategoryFromForm(formData: FormData) {
   return prisma.category.create({ data: parsed });
 }
 
-export async function updateCategoryFromForm(id: number, formData: FormData) {
+export async function updateCategoryFromForm(id: string, formData: FormData) {
   const existing = await prisma.category.findUnique({ where: { id } });
   if (!existing) return { error: 'Not found', status: 404 as const };
 

@@ -7,9 +7,9 @@ import {
   updateProductFromForm,
 } from '@/lib/product-form';
 
-function productId(id: string) {
-  const n = Number(id);
-  return Number.isInteger(n) && n > 0 ? n : null;
+function parseProductRouteId(id: string) {
+  const trimmed = id.trim();
+  return trimmed || null;
 }
 
 export async function GET(
@@ -17,12 +17,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const numericId = productId(id);
-  if (!numericId) {
+  const productId = parseProductRouteId(id);
+  if (!productId) {
     return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
   }
 
-  const product = await prisma.product.findUnique({ where: { id: numericId } });
+  const product = await prisma.product.findUnique({ where: { id: productId } });
   if (!product) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
@@ -34,12 +34,12 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const numericId = productId(id);
-  if (!numericId) {
+  const productId = parseProductRouteId(id);
+  if (!productId) {
     return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
   }
 
-  const existing = await prisma.product.findUnique({ where: { id: numericId } });
+  const existing = await prisma.product.findUnique({ where: { id: productId } });
   if (!existing) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
@@ -51,7 +51,7 @@ export async function PUT(
   }
 
   try {
-    const product = await updateProductFromForm(numericId, parsed);
+    const product = await updateProductFromForm(productId, parsed);
     if ('error' in product) {
       return NextResponse.json({ error: product.error }, { status: 400 });
     }
@@ -75,16 +75,16 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const numericId = productId(id);
-  if (!numericId) {
+  const productId = parseProductRouteId(id);
+  if (!productId) {
     return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
   }
 
-  const existing = await prisma.product.findUnique({ where: { id: numericId } });
+  const existing = await prisma.product.findUnique({ where: { id: productId } });
   if (!existing) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
-  await prisma.product.delete({ where: { id: numericId } });
+  await prisma.product.delete({ where: { id: productId } });
   return NextResponse.json({ success: true });
 }

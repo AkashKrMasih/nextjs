@@ -17,10 +17,9 @@ const SORT_MAP = {
   helpful: { helpfulCount: "desc" as const },
 };
 
-function parseProductId(raw: string): number | null {
-  const id = Number(raw);
-  if (!Number.isInteger(id) || id <= 0) return null;
-  return id;
+function parseProductId(raw: string): string | null {
+  const id = raw.trim();
+  return id || null;
 }
 
 // GET /api/products/[id]/reviews

@@ -13,7 +13,7 @@ datasource db {
 }
 
 model Product {
-  id             Int      @id @default(autoincrement())
+  id             String   @id @default(cuid())
   name           String
   friendlyId     String   @unique @map("friendly_id")
   description    String   @default("")
@@ -25,7 +25,7 @@ model Product {
   createdAt          DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  categoryId Int?
+  categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   reviews     Review[]
@@ -71,7 +71,7 @@ model PincodeTemplateEntry {
 
 model ProductDeliveryPincode {
   id        String  @id @default(cuid())
-  productId Int
+  productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   code      String
 
@@ -84,7 +84,7 @@ model HomePagePromotion {
   id        String   @id @default(cuid())
   imageUrl  String
   linkUrl   String?
-  productId Int?
+  productId String?
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
@@ -95,13 +95,13 @@ model HomePagePromotion {
 }
 
 model Category {
-  id          Int     @id @default(autoincrement())
+  id          String  @id @default(cuid())
   name        String
   slug        String  @unique
   description String?
 
   // self-relation for optional subcategories (nullable parentId = top-level category)
-  parentId Int?
+  parentId String?
   parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
   children Category[] @relation("CategoryHierarchy")
 
@@ -118,7 +118,7 @@ model Category {
 // real options — see the isDefault flag below.
 model ProductVariant {
   id        String  @id @default(cuid())
-  productId Int
+  productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   sku   String   @unique
@@ -168,7 +168,7 @@ model ProductImage {
   isPrimary Boolean @default(false) // enforce "only one primary per product" in the app layer
 
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  productId Int
+  productId String
 
   @@index([productId])
 }
@@ -181,7 +181,7 @@ model ProductAttribute {
   id    String @id @default(cuid())
   title String
 
-  productId Int
+  productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   value String?
@@ -261,7 +261,7 @@ model ProductReport {
   id        String   @id @default(cuid())
   reason    String
   message   String   @db.Text
-  productId Int
+  productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -322,7 +322,7 @@ model Review {
   updatedAt DateTime @updatedAt
 
   // Relations
-  productId Int
+  productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   userId String
@@ -351,7 +351,7 @@ enum ReviewStatus {
 
 model Cart {
   id        String     @id @default(cuid())
-  userId    Int? // set once a guest logs in / for logged-in users
+  userId    String? // set once a guest logs in / for logged-in users
   sessionId String? // set for guest carts (httpOnly cookie value)
   status    CartStatus @default(ACTIVE)
   items     CartItem[]
@@ -398,7 +398,7 @@ model WishlistItem {
   wishlistId String
   wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
 
-  productId Int
+  productId String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -408,7 +408,7 @@ model WishlistItem {
 }
 
 model AdminSettings {
-  id        Int      @id @default(1) // fixed to 1 — singleton row
+  id        String   @id @default(cuid())
   stripe    Json? // { publishableKey, secretKey, webhookSecret }
   currency  Json? // { symbol, code } e.g. { symbol: "₹", code: "INR" }
   createdAt DateTime @default(now())
@@ -532,7 +532,7 @@ model Discount {
   code      String       @unique
   kind      DiscountKind
   value     Decimal      @db.Decimal(10, 2)
-  productId Int?
+  productId String?
   product   Product?     @relation(fields: [productId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime     @default(now())

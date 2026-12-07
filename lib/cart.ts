@@ -1,5 +1,5 @@
 export type CartItem = {
-  id: number;
+  id: string;
   name: string;
   price: string;
   quantity: number;
@@ -42,7 +42,7 @@ export async function addToCart(
   return items;
 }
 
-export async function updateQuantity(id: number, quantity: number): Promise<CartItem[]> {
+export async function updateQuantity(id: string, quantity: number): Promise<CartItem[]> {
   const {items} = await api<{ items: CartItem[] }>('/api/cart', {
     method: 'PATCH',
     body:   JSON.stringify({id, quantity}),
@@ -51,7 +51,7 @@ export async function updateQuantity(id: number, quantity: number): Promise<Cart
   return items;
 }
 
-export async function removeFromCart(id: number): Promise<CartItem[]> {
+export async function removeFromCart(id: string): Promise<CartItem[]> {
   const {items} = await api<{ items: CartItem[] }>(`/api/cart?id=${id}`, {
     method: 'DELETE',
   });

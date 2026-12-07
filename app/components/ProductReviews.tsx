@@ -96,7 +96,7 @@ export function ProductReviews({
   initialReviewCount,
   ownReview: initialOwnReview = null,
 }: {
-  productId: number;
+  productId: string;
   friendlyId: string;
   isLoggedIn: boolean;
   currentUserId: string | null;

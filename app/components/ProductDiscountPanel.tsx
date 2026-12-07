@@ -12,7 +12,7 @@ type PreviewResult = {
   code: string;
   discountCents: number;
   amountTotalCents: number;
-  lines: { productId: number; unitPriceCents: number; originalUnitPriceCents: number }[];
+  lines: { productId: string; unitPriceCents: number; originalUnitPriceCents: number }[];
 };
 
 const OFFERS_INITIAL_LIMIT = 5;
@@ -22,7 +22,7 @@ export function ProductDiscountPanel({
   basePrice,
   quantity,
 }: {
-  productId: number;
+  productId: string;
   basePrice: string;
   quantity: number;
 }) {
@@ -89,7 +89,7 @@ export function ProductDiscountPanel({
       return;
     }
 
-    const line = data.lines?.find((entry: { productId: number }) => entry.productId === productId);
+    const line = data.lines?.find((entry: { productId: string }) => entry.productId === productId);
     if (!line?.unitPriceCents || line.unitPriceCents >= line.originalUnitPriceCents) {
       setPreview(null);
       setError('This code does not apply to this product.');

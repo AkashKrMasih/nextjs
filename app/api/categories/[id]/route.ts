@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { updateCategoryFromForm } from '@/lib/categories';
 
-function categoryId(id: string) {
-  const n = Number(id);
-  return Number.isInteger(n) && n > 0 ? n : null;
+function parseCategoryRouteId(id: string) {
+  const trimmed = id.trim();
+  return trimmed || null;
 }
 
 export async function PUT(
@@ -11,13 +11,13 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const numericId = categoryId(id);
-  if (!numericId) {
+  const categoryId = parseCategoryRouteId(id);
+  if (!categoryId) {
     return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
   }
 
   const formData = await request.formData();
-  const category = await updateCategoryFromForm(numericId, formData);
+  const category = await updateCategoryFromForm(categoryId, formData);
   if ('error' in category) {
     return NextResponse.json(
       { error: category.error },

@@ -3,9 +3,9 @@ import { getActiveDiscountsForProduct } from '@/app/api/discounts/service';
 
 export async function GET(request: Request) {
   const productIdRaw = new URL(request.url).searchParams.get('productId');
-  const productId = productIdRaw ? Number(productIdRaw) : NaN;
+  const productId = productIdRaw?.trim() ?? '';
 
-  if (!Number.isInteger(productId) || productId <= 0) {
+  if (!productId) {
     return NextResponse.json({ error: 'productId is required' }, { status: 400 });
   }
 

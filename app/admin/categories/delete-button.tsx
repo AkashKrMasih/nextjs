@@ -10,7 +10,7 @@ export function DeleteCategoryButton({
                                        disabled,
                                        disabledReason,
                                      }: {
-  id: number;
+  id: string;
   name: string;
   disabled?: boolean;
   disabledReason?: string;

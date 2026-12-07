@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 const fieldClass =
   'rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-green-800';
 
-type CategoryOption = { id: number; name: string };
+type CategoryOption = { id: string; name: string };
 
 const emptyFilters: HomeCatalogFilterValues = {
   q: '',
@@ -27,7 +27,7 @@ export function HomeCatalogFilters({
   onApplyFilters,
 }: {
   query: string;
-  categoryId: number | null;
+  categoryId: string | null;
   minPrice: number | null;
   maxPrice: number | null;
   sort: HomeCatalogSort;

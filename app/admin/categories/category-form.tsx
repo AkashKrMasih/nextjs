@@ -4,18 +4,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 type CategoryOption = {
-  id: number;
+  id: string;
   name: string;
 };
 
 type CategoryFormProps = {
-  categoryId?: number;
+  categoryId?: string;
   parentOptions: CategoryOption[];
   defaultValues?: {
     name: string;
     slug: string;
     description: string;
-    parentId: number | null;
+    parentId: string | null;
   };
   submitLabel: string;
 };

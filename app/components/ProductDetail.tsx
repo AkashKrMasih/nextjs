@@ -36,7 +36,7 @@ type ProductAttribute = {
 };
 
 type Product = {
-  id: number;
+  id: string;
   friendlyId: string;
   name: string;
   price: number | string;

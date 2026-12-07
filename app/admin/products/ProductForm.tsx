@@ -69,7 +69,7 @@ export function ProductForm({
                               productId,
                               initial,
                             }: {
-  productId?: number;
+  productId?: string;
   initial?: ProductFormValues;
 }) {
   const router                                  = useRouter();

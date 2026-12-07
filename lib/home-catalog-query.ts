@@ -18,7 +18,7 @@ export type HomeCatalogSort = 'newest' | 'price' | 'title';
 
 export type ParsedHomeCatalogFilters = {
   query: string;
-  categoryId: number | null;
+  categoryId: string | null;
   minPrice: number | null;
   maxPrice: number | null;
   sort: HomeCatalogSort;
@@ -38,7 +38,8 @@ export function parseHomeCatalogSort(value: string | undefined | null): HomeCata
 
 export function parseHomeCatalogFilters(input: HomeCatalogSearchParams): ParsedHomeCatalogFilters {
   const query = input.q?.trim() ?? '';
-  const categoryId = numberParam(input.category);
+  const categoryParam = input.category?.trim();
+  const categoryId = categoryParam ? categoryParam : null;
   const minPrice = numberParam(input.min);
   const maxPrice = numberParam(input.max);
   const sort = parseHomeCatalogSort(input.sort);

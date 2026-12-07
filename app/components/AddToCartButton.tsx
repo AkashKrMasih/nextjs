@@ -10,7 +10,7 @@ export function AddToCartButton({
   quantity = 1,
   disabled,
 }: {
-  id: number;
+  id: string;
   name: string;
   price: string;
   quantity?: number;
