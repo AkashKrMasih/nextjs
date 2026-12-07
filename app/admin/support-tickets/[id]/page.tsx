@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageHeader } from '@/app/components/PageHeader';
 import { prisma } from '@/lib/prisma';
+import { markAdminSupportRepliesSeen } from '@/lib/support-ticket-notifications';
 import {
   shortOrderId,
   supportTicketCategoryLabel,
@@ -9,10 +10,17 @@ import {
 } from '@/lib/support-tickets';
 import { SupportTicketReplyForm } from './support-ticket-reply-form';
 import { SupportTicketStatusControl } from './support-ticket-status-control';
+import { isGmailApiEnabled } from '@/lib/gmail/config';
 import { SyncTicketGmailButton } from './sync-ticket-gmail-button';
 
-function replySourceLabel(direction: string, emailSent: boolean) {
-  if (direction === 'INBOUND') return 'Customer (email)';
+function replySourceLabel(
+  direction: string,
+  emailSent: boolean,
+  gmailMessageId: string | null
+) {
+  if (direction === 'INBOUND') {
+    return gmailMessageId ? 'Customer (email)' : 'Customer';
+  }
   if (emailSent) return 'Support · emailed to customer';
   return 'Support';
 }
@@ -47,6 +55,8 @@ export default async function AdminSupportTicketDetailPage({
   if (!ticket) notFound();
 
   const customerName = ticket.user.name ?? ticket.user.email;
+
+  await markAdminSupportRepliesSeen(ticket.id);
 
   return (
     <main className="mx-auto max-w-3xl p-6">
@@ -87,10 +97,18 @@ export default async function AdminSupportTicketDetailPage({
       {ticket.replies.length > 0 ? (
         <section className="mt-6 space-y-3">
           <h2 className="text-sm font-medium text-gray-900">Replies</h2>
-          {ticket.replies.map((reply) => (
+          {ticket.replies.map((reply) => {
+            const isUnseen =
+              reply.direction === 'INBOUND' && reply.adminSeenAt === null;
+
+            return (
             <article
               key={reply.id}
-              className="rounded-lg border border-gray-200 bg-gray-50 p-4"
+              className={`rounded-lg border p-4 ${
+                isUnseen
+                  ? 'border-blue-300 bg-blue-50 ring-1 ring-blue-200'
+                  : 'border-gray-200 bg-gray-50'
+              }`}
             >
               <p className="text-xs text-gray-500">
                 {reply.createdAt.toLocaleString('en-US', {
@@ -101,17 +119,23 @@ export default async function AdminSupportTicketDetailPage({
                   minute: '2-digit',
                 })}{' '}
                 · {reply.author.name ?? reply.author.email} ·{' '}
-                {replySourceLabel(reply.direction, reply.emailSent)}
+                {replySourceLabel(reply.direction, reply.emailSent, reply.gmailMessageId)}
+                {isUnseen ? (
+                  <span className="ml-2 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    New
+                  </span>
+                ) : null}
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">{reply.message}</p>
             </article>
-          ))}
+          );
+          })}
         </section>
       ) : null}
 
-      <SyncTicketGmailButton ticketId={ticket.id} />
+      {isGmailApiEnabled() ? <SyncTicketGmailButton ticketId={ticket.id} /> : null}
 
-      <SupportTicketReplyForm ticketId={ticket.id} />
+      <SupportTicketReplyForm ticketId={ticket.id} gmailEnabled={isGmailApiEnabled()} />
     </main>
   );
 }

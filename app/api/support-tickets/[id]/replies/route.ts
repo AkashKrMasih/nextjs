@@ -1,16 +1,8 @@
-import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
+import { isGmailApiEnabled } from '@/lib/gmail/config';
 import { sendSupportTicketReplyEmail } from '@/lib/support-ticket-reply-email';
-
-async function appOrigin() {
-  if (process.env.APP_URL?.trim()) return process.env.APP_URL.trim().replace(/\/$/, '');
-  const headerList = await headers();
-  const host = headerList.get('x-forwarded-host') ?? headerList.get('host') ?? 'localhost:3000';
-  const proto = headerList.get('x-forwarded-proto') ?? 'http';
-  return `${proto}://${host}`;
-}
 
 export async function POST(
   request: Request,
@@ -43,17 +35,26 @@ export async function POST(
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
-  const customerName = ticket.user.name?.trim() || ticket.user.email.split('@')[0] || 'there';
-  const emailResult = await sendSupportTicketReplyEmail({
-    to: ticket.user.email,
-    customerName,
-    ticketSubject: ticket.subject,
-    replyMessage: message,
-    supportUrl: `${await appOrigin()}/support`,
-  });
+  let emailSent = false;
 
-  if ('error' in emailResult) {
-    return NextResponse.json({ error: emailResult.error }, { status: 503 });
+  if (isGmailApiEnabled()) {
+    const customerName =
+      ticket.user.name?.trim() || ticket.user.email.split('@')[0] || 'there';
+    const appUrl = process.env.APP_URL?.trim().replace(/\/$/, '') ?? '';
+    const supportUrl = appUrl ? `${appUrl}/support` : '/support';
+
+    const emailResult = await sendSupportTicketReplyEmail({
+      to: ticket.user.email,
+      customerName,
+      ticketSubject: ticket.subject,
+      replyMessage: message,
+      supportUrl,
+    });
+
+    if ('error' in emailResult) {
+      return NextResponse.json({ error: emailResult.error }, { status: 503 });
+    }
+    emailSent = true;
   }
 
   const reply = await prisma.$transaction(async (tx) => {
@@ -63,7 +64,8 @@ export async function POST(
         authorId: session.userId,
         message,
         direction: 'OUTBOUND',
-        emailSent: true,
+        emailSent,
+        customerSeenAt: null,
       },
       select: {
         id: true,

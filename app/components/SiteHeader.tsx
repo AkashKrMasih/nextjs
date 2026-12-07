@@ -1,10 +1,14 @@
 import Link from 'next/link';
 import { getSession } from '@/lib/session';
+import { countUnseenSupportReplies } from '@/lib/support-ticket-notifications';
 import { LogoutButton } from './LogoutButton';
 import { CartLink } from './CartLink';
 
 export async function SiteHeader() {
   const session = await getSession();
+  const unseenSupportReplies = session
+    ? await countUnseenSupportReplies(session.userId)
+    : 0;
 
   return (
     <header className="border-b border-stone-300 bg-stone-50">
@@ -37,8 +41,12 @@ export async function SiteHeader() {
 
                 <button
                   type="button"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-200 text-green-800 transition-colors hover:bg-stone-300 hover:text-stone-900"
-                  aria-label="Account menu"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full bg-stone-200 text-green-800 transition-colors hover:bg-stone-300 hover:text-stone-900"
+                  aria-label={
+                    unseenSupportReplies > 0
+                      ? `Account menu, ${unseenSupportReplies} unread support ${unseenSupportReplies === 1 ? 'reply' : 'replies'}`
+                      : 'Account menu'
+                  }
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -53,6 +61,11 @@ export async function SiteHeader() {
                     <circle cx="12" cy="8" r="4" />
                     <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" />
                   </svg>
+                  {unseenSupportReplies > 0 ? (
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-800 px-1 text-[10px] font-semibold leading-none text-white">
+                      {unseenSupportReplies > 9 ? '9+' : unseenSupportReplies}
+                    </span>
+                  ) : null}
                 </button>
 
                 {/* Invisible bridge so the dropdown doesn't close when moving the cursor down to it */}
@@ -153,9 +166,10 @@ export async function SiteHeader() {
                     </Link>
                     <Link
                       href="/support"
-                      className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-green-800 transition-colors hover:bg-stone-200 hover:text-stone-900"
+                      className="mt-1 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm text-green-800 transition-colors hover:bg-stone-200 hover:text-stone-900"
                       role="menuitem"
                     >
+                      <span className="flex items-center gap-2">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 24 24"
@@ -170,7 +184,13 @@ export async function SiteHeader() {
                         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                         <path d="M12 17h.01" />
                       </svg>
-                      Customer support
+                        Customer support
+                      </span>
+                      {unseenSupportReplies > 0 ? (
+                        <span className="rounded-full bg-green-800 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          {unseenSupportReplies > 9 ? '9+' : unseenSupportReplies}
+                        </span>
+                      ) : null}
                     </Link>
                   </div>
                   <div className="mt-2 border-t border-stone-300 pt-2">

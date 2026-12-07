@@ -1,5 +1,10 @@
 export { getGmailApi } from '@/lib/gmail/client';
-export { gmailDisplayFrom, gmailSenderAddress, missingGmailApiCredentials } from '@/lib/gmail/config';
+export {
+  gmailDisplayFrom,
+  gmailSenderAddress,
+  isGmailApiEnabled,
+  missingGmailApiCredentials,
+} from '@/lib/gmail/config';
 export {
   buildTicketCustomerEmailQuery,
   emailSubjectMatchesTicket,

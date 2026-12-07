@@ -1,5 +1,10 @@
 import 'server-only';
 
+/** Gmail send/sync is off unless `GMAIL_API_ENABLED=true` in `.env`. */
+export function isGmailApiEnabled(): boolean {
+  return process.env.GMAIL_API_ENABLED?.trim().toLowerCase() === 'true';
+}
+
 const GMAIL_ENV_KEYS = [
   'GMAIL_CLIENT_ID',
   'GMAIL_CLIENT_SECRET',
@@ -7,6 +12,9 @@ const GMAIL_ENV_KEYS = [
 ] as const;
 
 export function missingGmailApiCredentials(): string[] {
+  if (!isGmailApiEnabled()) {
+    return ['GMAIL_API_ENABLED'];
+  }
   const missing: string[] = [];
   for (const key of GMAIL_ENV_KEYS) {
     if (!process.env[key]?.trim()) missing.push(key);

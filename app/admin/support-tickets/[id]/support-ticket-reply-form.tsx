@@ -3,7 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export function SupportTicketReplyForm({ ticketId }: { ticketId: string }) {
+export function SupportTicketReplyForm({
+  ticketId,
+  gmailEnabled = false,
+}: {
+  ticketId: string;
+  gmailEnabled?: boolean;
+}) {
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -38,7 +44,9 @@ export function SupportTicketReplyForm({ ticketId }: { ticketId: string }) {
     <form onSubmit={onSubmit} className="mt-8 rounded-lg border border-gray-200 bg-white p-4">
       <h2 className="text-sm font-medium text-gray-900">Reply to customer</h2>
       <p className="mt-1 text-xs text-gray-500">
-        Your reply is saved and emailed to the customer via Gmail.
+        {gmailEnabled
+          ? 'Your reply is saved, emailed to the customer, and shown in their support inbox.'
+          : 'Your reply is saved and the customer is notified in the app.'}
       </p>
       {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
       <textarea

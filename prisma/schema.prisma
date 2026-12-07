@@ -503,6 +503,8 @@ model SupportTicketReply {
   gmailMessageId String?                    @unique
   emailSubject  String?
   receivedAt    DateTime?
+  customerSeenAt DateTime?
+  adminSeenAt    DateTime?
 
   ticketId String
   ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
@@ -514,6 +516,8 @@ model SupportTicketReply {
 
   @@index([ticketId])
   @@index([authorId])
+  @@index([ticketId, customerSeenAt])
+  @@index([direction, adminSeenAt])
 }
 
 enum DiscountKind {
